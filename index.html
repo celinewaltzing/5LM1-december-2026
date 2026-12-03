@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5LM1 Revision Quest</title>
+<style>
+:root{--o:#F97316;--y:#FACC15;--c:#FFF7ED;--r:#EF4444;--b:#9A6B3D;--g:#16A34A}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--c);color:#4a2f14}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--o);color:#fff;position:sticky;top:0;z-index:5}
+header b{flex:1;min-width:140px}.bar{height:10px;background:#fff5;border-radius:9px;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:var(--y);transition:width .5s}
+main{max-width:860px;margin:auto;padding:16px}h1,h2{color:var(--o)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card,button.card{background:#fff;border:3px solid var(--y);border-radius:18px;padding:18px;text-align:center;font-size:1.1rem;cursor:pointer;color:inherit;box-shadow:0 4px 0 var(--b);transition:transform .15s}
+.card:hover:not(:disabled){transform:translateY(-3px)}.card:disabled{opacity:.45;cursor:not-allowed}.card big{display:block;font-size:2.4rem}
+button{font:inherit;cursor:pointer}.btn{background:var(--o);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:700}
+.btn.s{background:var(--b)}.opt{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:2px solid var(--b);background:#fff;text-align:left}
+.opt:hover{background:var(--y)}.chip{display:inline-block;margin:5px;padding:10px 14px;background:var(--y);border-radius:20px;border:2px solid var(--b);cursor:grab}
+#dz{min-height:50px;border:3px dashed var(--o);border-radius:14px;padding:12px;margin:10px 0;text-align:center;color:var(--b)}
+input.t{width:100%;padding:12px;font-size:1.1rem;border:2px solid var(--b);border-radius:12px}
+.fb{margin-top:12px;padding:12px;border-radius:12px}.ok{background:#DCFCE7}.al{background:#FEF9C3}.ko{background:#FEE2E2}
+.pop{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:20}
+.pop div{background:#fff;border:4px solid var(--y);border-radius:22px;padding:28px;text-align:center;animation:bo .6s;max-width:90%}
+@keyframes bo{0%{transform:scale(.2)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:30;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--y);text-align:left}.badge{display:inline-block;margin:4px;padding:6px 10px;background:#fff;border:2px solid var(--y);border-radius:12px}.badge.off{opacity:.3;filter:grayscale(1)}
+</style></head><body>
+<header><b>🎮 5LM1 Revision Quest</b><span id="lv"></span><button class="btn s" onclick="go('home')" aria-label="Home">🏠</button><button class="btn s" id="sn" onclick="tog()" aria-label="Sound"></button><div class="bar"><i id="xb"></i></div></header>
+<main id="app" aria-live="polite"></main>
+<script>
+'use strict';
+/* ========= DATA (en|fr) ========= */
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5),rn=a=>a[Math.random()*a.length|0];
+const P=[],add=(c,u,t)=>t.trim().split('\n').forEach(l=>{const[a,b]=l.split('|');P.push({c,u,en:a.trim(),fr:b.trim()})});
+// Universe n = What's New ; l = Life Is Too Short
+add('idi','n',`A dog’s life|Avoir la vie dure
+A piece of cake|très facile / du gâteau
+All the rage|très à la mode
+Bend the rules|contourner les règles
+Cook the books|falsifier les comptes
+Be down in the dumps|avoir le cafard / être déprimé
+Drive someone up the wall|rendre quelqu’un fou
+Be for the high jump|être sur le point d’être sévèrement puni
+Get the chop|être licencié / se faire virer
+Have a bee in one’s bonnet|avoir une idée fixe
+Lose face|perdre la face
+Make a killing|gagner beaucoup d’argent
+Be no laughing matter|ne pas être une plaisanterie / être très sérieux
+Open a can of worms|ouvrir la boîte de Pandore / créer de nouveaux problèmes
+Be a party animal|être un grand fêtard
+Pull the wool over someone’s eyes|duper quelqu’un
+Sour grapes|dénigrer ce qu’on ne peut pas obtenir
+Be streets ahead|avoir une grande longueur d’avance
+Throw the book at someone|appliquer la sanction maximale à quelqu’un
+Be wet behind the ears|être inexpérimenté / encore novice`);
+add('voc','n',`A news flash|une dépêche / une information urgente
+A news story|un article d’actualité / un sujet d’actualité
+Article|un article
+Breaking news|une actualité urgente / un flash info
+Broadsheet|un journal au format traditionnel / un journal sérieux
+Censorship|la censure
+Citizen journalism|le journalisme citoyen
+Column|une chronique / une rubrique
+Editor|un rédacteur en chef / une rédactrice en chef
+Editorial|un éditorial
+Eyewitness account|le témoignage d’un témoin oculaire
+Front page|la une
+Headline|le gros titre / le titre principal
+Human interest|un sujet humain / un fait de société
+Journal|un journal
+Journalist|un journaliste / une journaliste
+Live broadcast|une retransmission en direct
+News blog|un blog d’actualité
+News correspondent|un correspondant de presse
+Newspaper|un journal / un quotidien
+Newsreader|un présentateur / une présentatrice de journal télévisé
+Online edition|l’édition en ligne
+Paparazzi|les paparazzis
+Paper|un journal
+Press photographer|un photographe de presse
+Reporter|un reporter / une reporter
+Rolling news|l’information en continu
+Satellite phone|un téléphone satellite
+Scoop|un scoop / une exclusivité
+Tabloid|un tabloïd / un journal à sensation
+To interview|interviewer
+To print|imprimer
+To publish|publier`);
+add('voc','l',`a life-threatening illness|une maladie mortelle
+penniless|sans le sou
+distinguished|distingué / remarquable
+fearless|sans peur
+hair-raising|palpitant / qui donne des frissons
+liberal|libéral / ouvert d’esprit
+escorted|escorté / accompagné
+becoming|convenable / approprié / séduisant
+insignificant|insignifiant
+unknown|inconnu
+cowardly|lâche
+fainthearted|peureux
+dismal|morose
+dreary|terne
+unsuitable|inapproprié / inadapté
+thrilling|palpitant / passionnant
+improper|inapproprié (inconvenant)
+multiple ailments|de nombreuses maladies / plusieurs maux
+rehearsal|une répétition
+upbringing|l’éducation / la manière d’élever
+speculatively|spéculativement
+misogynistic|misogyne
+strenuous|intense / acharné
+forensic|médico-légal
+leading suspect|principal suspect
+elusive killer|tueur insaisissable
+silk shawl|un châle en soie
+blood stains|des taches de sang
+mistaken identity|une erreur d’identité
+ghost story|une histoire de fantômes
+hoax|une farce / un canular
+mysterious disappearance|une disparition mystérieuse
+natural phenomenon|un phénomène naturel
+premonition|une prémonition
+supernatural powers|des pouvoirs surnaturels
+telepathy|la télépathie
+trick|une ruse / un tour
+unsolved murder|un meurtre non résolu`);
+add('exp','l',`to live on borrowed time|vivre sur un temps emprunté
+to strike up a friendship|nouer une amitié
+to be rushed to hospital|être transporté d’urgence à l’hôpital
+to be taken off for an unsuccessful operation|être emmené pour une opération qui échoue
+to embark on adventures|se lancer dans des aventures
+to circumnavigate the globe|faire le tour du monde
+to disguise herself|se déguiser
+to set sail|mettre les voiles
+to be left stranded|rester bloqué / être abandonné sur place
+to overcome limitations|surmonter les limites
+to undertake|entreprendre
+to vow to|jurer de / s’engager à
+to draw to a close|toucher à sa fin
+to drop out|abandonner / se retirer
+to put forward|proposer / avancer
+to be on tour|être en tournée
+to be taken for granted|être tenu pour acquis
+to taunt someone|se moquer de / provoquer quelqu’un
+to trap the killer|piéger le tueur
+to disclose|révéler / divulguer`);
+add('idi','l',`a race against time|quelque chose qui doit être fait très vite
+right place at the right time|la meilleure position pour saisir une opportunité
+make up for lost time|rattraper les années perdues
+have no time for|ne pas supporter / ne pas aimer
+in the nick of time|juste à temps (avant un malheur)
+live on borrowed time|vivre sur un temps emprunté
+in time|finalement / avec le temps`);
+// Collocations: noun | verbs | FR
+const COL=[['a target','meet reach realise','atteindre un objectif'],['an aspiration','accomplish achieve meet','réaliser une ambition'],['a goal','attain fulfil reach','atteindre un but'],['a mission','achieve accomplish complete','mener à bien une mission'],['an objective','accomplish attain complete','atteindre un objectif'],['a dream','fulfil meet realise','réaliser un rêve'],['an ambition','achieve reach realise','réaliser une ambition'],['an aim','achieve attain fulfil','atteindre un objectif']];
+const COLV=[...new Set(COL.flatMap(c=>c[1].split(' ')))];
+const EXT=`angry|furious
+bad|awful/terrible/horrible
+big|huge/gigantic/giant
+clean|spotless
+cold|freezing
+crowded|packed
+dirty|filthy
+funny|hilarious
+good|wonderful/fantastic/excellent
+hot|boiling
+hungry|starving
+interesting|fascinating
+old|ancient
+pretty|gorgeous
+scary|terrifying
+small|tiny
+surprising|astounding
+tired|exhausted
+ugly|hideous`.split('\n').map(l=>l.split('|'));
+const DEF={'penniless':'A person with no money.','fearless':'Not afraid of anything.','cowardly':'Not brave; afraid of danger.','hoax':'A trick to make people believe something false.','telepathy':'Communicating using only your mind.','premonition':'A feeling that something bad will happen.','Paparazzi':'Photographers who follow famous people.','Editor':'The person in charge of what a newspaper publishes.','Censorship':'Controlling what people can read or say.','Scoop':'An exclusive story published before other media.','Tabloid':'A newspaper with short, sensational stories.','Headline':'The title at the top of a news story.','Front page':'The first page of a newspaper.','Reporter':'A person who gathers news for the media.','Breaking news':'Information that has just happened and is broadcast immediately.','Eyewitness account':'A description by a person who saw an event.','misogynistic':'Showing hatred of women.','strenuous':'Needing a lot of effort.','forensic':'Using scientific methods to solve crimes.','blood stains':'Marks left by blood.','to disclose':'To make secret information known.','to taunt someone':'To say unkind things to provoke someone.','A piece of cake':'Something very easy.','Lose face':'To lose other people’s respect.','a race against time':'Something that must be done very quickly.','in the nick of time':'Just before it is too late.','Bend the rules':'To not follow the rules exactly.','Cook the books':'To change accounts dishonestly.'};
+// Context gap-fills: sentence | answers(/) | cat
+const CTX=[['After years of hard work, she finally ___ her ambition.','achieved/realised/reached','col'],['Carter was ___ and could not afford the trip.','penniless','voc'],['The ___ photographed the celebrity outside his house.','paparazzi','voc'],['The scandal was on the ___ of every newspaper.','front page','voc'],['The police found ___ on the silk shawl.','blood stains','voc'],['The explorer ___ the globe in a small boat.','circumnavigated','exp'],['They arrived ___: one minute later it would have been too late.','in the nick of time','idi'],['The photo of the monster was a ___; it was fake.','hoax','voc'],['The editor decided to ___ the rules to get the scoop.','bend','idi'],['It was a ___ story: nobody ever found the killer.','ghost','voc']];
+// Grammar: level|sentence|answer|distractors|explanation
+const G=`1|The reporter ___ (interview) the witness last night.|interviewed|interviews,was interviewing,has interviewed|Past Simple = finished action at a defined time in the past (last night).
+1|The editor ___ (not / print) the story on the front page.|didn't print|doesn't print,wasn't printing,hadn't printed|Negative Past Simple: didn't + base verb.
+1|Who ___ the scoop about the mayor? (break)|broke|breaks,was breaking,had broken|Break is irregular: break – broke – broken.
+1|The police ___ (arrest) the suspect after the hoax.|arrested|arrest,were arresting,had arrested|Past Simple for a completed action in a sequence.
+2|The journalist ___ (interview) a witness when the news flash arrived.|was interviewing|interviewed,had interviewed,is interviewing|Past Continuous (was/were + -ing) = action in progress, interrupted by another.
+2|The paparazzi ___ (wait) outside all evening.|were waiting|waited,had waited,are waiting|Plural subject: were + -ing for a longer action in progress.
+2|What ___ you doing when the live broadcast began?|were|did,was,have|Past Continuous with 'you': were + subject + -ing.
+2|The explorer ___ (sail) along the coast while the crew slept.|was sailing|sailed,had sailed,has sailed|Background action in progress → Past Continuous.
+3|While the editor ___ (read) the editorial, the phone rang.|was reading|read,had read,reads|Longer action (Past Continuous) interrupted by a shorter one (Past Simple).
+3|The detective was searching the house when he ___ (find) blood stains.|found|was finding,had found,finds|Short interrupting action → Past Simple.
+3|The suspect ___ (run) away when the police arrived.|was running|ran,had run,runs|Action in progress when another event happened.
+3|I ___ (watch) the rolling news when the power went out.|was watching|watched,had watched,watch|Past Continuous for the action interrupted.
+4|The reporter ___ (already / publish) the article before the editor called.|had already published|already published,was publishing,has already published|Past Perfect Simple: action completed before another past action.
+4|The killer ___ (disappear) before the police arrived.|had disappeared|disappeared,was disappearing,has disappeared|Had + past participle: earlier past action.
+4|She ___ (never / hear) of telepathy until she read the article.|had never heard|never heard,was never hearing,has never heard|Past Perfect Simple for what came before 'until she read'.
+5|The explorer ___ (travel) for months before he reached the coast.|had been travelling|had travelled,was travelling,has been travelling|Past Perfect Continuous emphasises duration before another past event.
+5|The journalist's eyes were red because she ___ (work) all night.|had been working|had worked,was working,worked|Ongoing earlier activity explains a past result.
+5|They ___ (investigate) the disappearance for years when a witness came forward.|had been investigating|had investigated,were investigating,investigated|Duration before a past event → had been + -ing.
+6|By noon, the police ___ (search) the forest for hours.|had been searching|had searched,were searching,searched|'For hours' = duration → Past Perfect Continuous.
+6|The editor ___ (read) three articles before lunch.|had read|had been reading,was reading,has read|A completed number of things → Past Perfect Simple.
+6|She was exhausted because she ___ (run) for two hours.|had been running|had run,was running,ran|Duration (two hours) → Past Perfect Continuous.
+6|He ___ (finish) the editorial and sent it to print.|had finished|had been finishing,was finishing,finishes|Completed action before another → Past Perfect Simple.
+8|This article ___ (publish) yesterday.|was published|published,was publishing,is published|Past passive: was/were + past participle.
+8|The killer ___ never identified.|was|is,were,had|Past passive: was + past participle (identified).
+8|The editor wrote the headline. → The headline ___ by the editor.|was written|wrote,was writing,is written|Object becomes subject: was + past participle.
+8|The police arrested the suspect. → The suspect ___ by the police.|was arrested|arrested,was arresting,is arrested|Transformation to the Past Passive.
+8|Breaking news ___ every hour on this channel. (broadcast)|is broadcast|broadcasts,is broadcasting,was broadcast|Present passive: am/is/are + past participle.`.split('\n').map(l=>{const a=l.split('|');return{l:+a[0],s:a[1],a:a[2],d:a[3].split(','),e:a[4]}});
+/* ========= STATE ========= */
+let S=JSON.parse(localStorage.getItem('r5q')||'null')||{xp:0,done:{},bd:{},q:0,c:0,best:0,t:0,snd:1,cs:{},miss:{},boss:0,u75:0};
+const sv=()=>{try{localStorage.setItem('r5q',JSON.stringify(S))}catch(e){}};
+let V={s:'home',u:'b'},Q=[],i=0,ok=0,st=0,q=null,sess=null;
+const LV=[[0,'Novice Reporter'],[300,'Rising Journalist'],[800,'Adventure Explorer'],[1600,'Investigation Expert'],[3000,'Master of English']];
+const lv=()=>LV.reduce((a,l,k)=>S.xp>=l[0]?k:a,0);
+const A=c=>{const x=S.cs[c]||[0,0];return x[0]?x[1]/x[0]:0},N=c=>(S.cs[c]||[0,0])[0];
+const B=[['news','📰','News Expert',()=>N('voc')>=20&&A('voc')>=.7],['brk','⚡','Breaking News Specialist',()=>S.done.voc3],['inv','🕵️','Investigative Reporter',()=>S.q>=100],['bkt','🪣','Bucket List Expert',()=>N('exp')>=15&&A('exp')>=.7],['adv','🧭','Adventure Explorer',()=>S.done.voc5],['det','🔎','Detective Specialist',()=>S.done.voc4],['idi','🕒','Idiom Master',()=>N('idi')>=15&&A('idi')>=.8],['col','🎯','Collocation Champion',()=>N('col')>=15&&A('col')>=.8],['gw','🧙','Grammar Wizard',()=>[1,2,3,4,5,6,7].every(l=>S.done['gra'+l])],['pas','🛡️','Passive Voice Master',()=>S.done.gra8],['ext','🔥','Extreme Adjectives Expert',()=>S.done.ext],['tm','⏳','Time Master',()=>S.best>=10],['voc','📚','Vocabulary Master (Boss)',()=>0],['exp','💬','Expression Expert (Boss)',()=>0],['moe','👑','Master of English (Boss)',()=>0]];
+/* ========= SOUND / FX ========= */
+let AC;const beep=(f,d=.15)=>{if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();f.forEach((x,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=x;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+k*d);o.stop(AC.currentTime+k*d+d)})}catch(e){}};
+const tog=()=>{S.snd=S.snd?0:1;sv();hd()};
+const conf=()=>{for(let k=0;k<70;k++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=rn(['#F97316','#FACC15','#EF4444','#9A6B3D']);d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}};
+const pop=(e,t,m)=>{conf();const p=document.createElement('div');p.className='pop';p.innerHTML=`<div role="dialog"><big style="font-size:3.5rem">${e}</big><h2>${t}</h2><p>${m}</p><button class="btn">OK</button></div>`;p.onclick=()=>p.remove();document.body.appendChild(p)};
+const gain=n=>{const b=lv();S.xp+=n;if(lv()>b){beep([523,659,784,1047]);pop('⬆️','Level up!',LV[lv()][1])}};
+function chkB(){B.forEach(b=>{if(!S.bd[b[0]]&&b[3]()){S.bd[b[0]]=1;beep([784,988]);pop(b[1],'Badge unlocked!',b[2])}})}
+function hd(){const l=lv(),n=LV[l+1];$('#lv').textContent=`Lv ${l+1} · ${LV[l][1]} · ${S.xp} XP`;$('#xb').style.width=(n?(S.xp-LV[l][0])/(n[0]-LV[l][0])*100:100)+'%';$('#sn').textContent=S.snd?'🔊 ON':'🔇 OFF'}
+setInterval(()=>{if(!document.hidden){S.t++;if(S.t%10==0)sv()}},1000);
+/* ========= QUESTIONS ========= */
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ').trim().replace(/\b(did|was|were|had|is|are|do|does) not\b/g,"$1n't");
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let x=1;x<=a.length;x++){let p=d[0];d[0]=x;for(let y=1;y<=b.length;y++){const t=d[y];d[y]=Math.min(d[y]+1,d[y-1]+1,p+(a[x-1]==b[y-1]?0:1));p=t}}return d[b.length]}
+function check(v){if(q.t!='txt')return v===q.a?1:0;const n=norm(v),al=q.a.split('/').map(norm);if(al.includes(n))return 1;return n.length>3&&al.some(a=>lev(a,n)==1)?2:0}
+const pool=(c,u)=>P.filter(x=>x.c==c&&(u=='b'||x.u==u));
+const opts=(it,key)=>sh([it[key],...sh(P.filter(x=>x.c==it.c&&x[key]!=it[key])).slice(0,3).map(x=>x[key])]);
+function mk(it,mode,t){let o={c:it.c,k:it.en,e:`${it.en} = ${it.fr}`};
+ if(mode=='def'&&!DEF[it.en])mode='mean';
+ if(mode=='f2e')Object.assign(o,{p:`How do you say in English: « ${it.fr} » ?`,a:it.en,t,o:opts(it,'en')});
+ else if(mode=='def')Object.assign(o,{p:`Which word or idiom matches this definition? “${DEF[it.en]}”`,a:it.en,t,o:opts(it,'en')});
+ else Object.assign(o,{p:mode=='e2f'?`Translate into French: “${it.en}”`:`What does “${it.en}” mean?`,a:it.fr,t:t=='txt'?'mc':t,o:opts(it,'fr')});
+ return o}
+const colQ=t=>{const g=rn(COL),v=g[1].split(' '),w=rn(v);return{c:'col',k:g[0],p:`Complete the collocation: ___ ${g[0]}`,t,a:t=='txt'?v.join('/'):w,o:sh([w,...sh(COLV.filter(x=>!v.includes(x))).slice(0,3)]),e:`Possible verbs with “${g[0]}”: ${v.join(' / ')} (${g[2]})`}};
+const extQ=t=>{const g=rn(EXT),al=g[1].split('/');return{c:'voc',k:g[0]+'→'+al[0],p:`Which extreme adjective replaces “${g[0]}”?`,t,a:t=='txt'?g[1]:al[0],o:sh([al[0],...sh(EXT.filter(x=>x[0]!=g[0])).slice(0,3).map(x=>x[1].split('/')[0])]),e:`${g[0]} → ${al.join(' / ')} (extreme adjectives are strong: we don’t say “very ${al[0]}”)`}};
+const graQ=(g,t)=>({c:'gra',k:`L${g.l}: ${g.s.slice(0,40)}`,p:g.s,t,a:g.a,o:sh([g.a,...g.d]),e:g.e});
+const ctxQ=(x,t)=>({c:x[2],k:x[1].split('/')[0],p:x[0],t,a:t=='txt'?x[1]:x[1].split('/')[0],o:sh([x[1].split('/')[0],...sh(CTX.filter(y=>y[1]!=x[1]).map(y=>y[1].split('/')[0])).slice(0,3)]),e:`Answer: ${x[1].split('/').join(' / ')}`});
+const ty=k=>k<4?'mc':k<7?'drag':'txt'; // difficulty progression inside a session
+function gen(kind,l,u){let r=[],U=u,n=10;
+ for(let k=0;k<n;k++){const t=ty(k);let x;
+  if(kind=='voc'){const m=['f2e','e2f','mean','def'];const ll=l==7?rn([1,2,3,4,5,6]):l;
+   if(ll==5)x=ctxQ(rn(CTX.filter(c=>U=='b'||U=='l'||c[2]=='voc'&&false||true)),t);
+   else if(ll==6){const it=rn([...pool('exp',U),...pool('idi',U)]);x=mk(it,rn(['f2e','e2f','mean']),t)}
+   else{const it=rn(pool('voc',U));x=mk(it,m[ll-1],t)}}
+  else if(kind=='exp'||kind=='idi'){const p=pool(kind,U);x=mk(rn(p.length?p:pool(kind,'b')),rn(['f2e','e2f','mean','def']),t)}
+  else if(kind=='col')x=colQ(t);
+  else if(kind=='ext')x=extQ(t);
+  else{const g=rn(G.filter(g=>l==7?g.l<7:g.l==l));x=graQ(g,t)}
+  r.push(x)}return r}
+function boss(){const D={voc:13,exp:12,idi:10,col:5,gra:10};let r=[];
+ for(const c in D)for(let k=0;k<D[c];k++){const t=rn(['mc','drag','txt']);r.push(c=='col'?colQ(t):c=='gra'?graQ(rn(G),t):mk(rn(pool(c,'b')),rn(['f2e','e2f','mean','def']),t))}
+ r=sh(r);for(let k=1;k<r.length;k++)if(r[k].k==r[k-1].k){const j=(k+1)%r.length;[r[k],r[j]]=[r[j],r[k]]}return r}
+/* ========= SCREENS ========= */
+const go=s=>{V.s=s;render()};
+const $a=h=>$('#app').innerHTML=h;
+function render(){hd();const f={home,menu,lvls,play,res,stats,teacher}[V.s];f()}
+function home(){$a(`<h1>Choose your revision universe</h1><div class="grid">
+<button class="card" onclick="V.u='n';go('menu')"><big>📰</big>WHAT'S NEW</button>
+<button class="card" onclick="V.u='l';go('menu')"><big>🎬</big>LIFE IS TOO SHORT</button></div>
+<p><button class="card" style="width:100%" onclick="V.u='b';go('menu')">🌍 Both universes combined</button></p>
+<p><button class="btn s" onclick="go('stats')">📊 My statistics</button> <button class="btn s" onclick="go('teacher')">🔒 Teacher</button></p>`)}
+function menu(){
+$a(`<h1>Pick your mission</h1><p>Universe: ${{n:"What's New",l:'Life Is Too Short',b:'Both'}[V.u]}</p><div class="grid">
+<button class="card" onclick="V.k='voc';go('lvls')"><big>📚</big>Vocabulary</button>
+<button class="card" onclick="start('exp',0)"><big>💬</big>Expressions</button>
+<button class="card" onclick="start('col',0)"><big>🎯</big>Collocations</button>
+<button class="card" onclick="start('idi',0)"><big>🕒</big>Idioms</button>
+<button class="card" onclick="start('ext',0)"><big>🔥</big>Extreme adjectives</button>
+<button class="card" onclick="V.k='gra';go('lvls')"><big>📝</big>Grammar</button>
+<button class="card" onclick="startBoss()"><big>🏆</big>Boss Final<br><small>50 questions · Ready!</small></button></div>`)}
+function lvls(){const T={voc:['French → English','English → French','Meaning (multiple choice)','Definition → word','Context challenge','Expressions & idioms','Everything mixed'],gra:['Past Simple','Past Continuous','Past Simple vs Continuous','Past Perfect Simple','Past Perfect Continuous','PP Simple vs PP Continuous','All tenses mixed','Passive Voice']}[V.k||'voc'];
+$a(`<h1>${V.k=='gra'?'Grammar':'Vocabulary'}</h1><div class="grid">${T.map((t,k)=>`<button class="card" onclick="start('${V.k||'voc'}',${k+1})"><big>${S.done[(V.k||'voc')+(k+1)]?'✅':k+1}</big>${t}</button>`).join('')}</div><p><button class="btn s" onclick="go('menu')">← Back</button></p>`)}
+function start(kind,l){sess={kind,l,key:kind=='ext'?'ext':kind+l,boss:0};Q=gen(kind,l,V.u);i=0;ok=0;V.s='play';render()}
+function startBoss(){sess={boss:1,key:'boss',r:{}};Q=boss();i=0;ok=0;V.s='play';render()}
+function play(){q=Q[i];q.fin=0;const pr=`<div class="bar" style="background:#FACC1555"><i style="width:${i/Q.length*100}%"></i></div><p>Question ${i+1}/${Q.length}${st>=3?` · 🔥 streak ${st}`:''}</p><h2>${q.p}</h2>`;let b='';
+ if(q.t=='txt')b=`<input class="t" id="in" autocomplete="off" autocapitalize="off" aria-label="Your answer"><p><button class="btn" onclick="ans($('#in').value)">Check</button></p>`;
+ else if(q.t=='mc')b=q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('');
+ else b=`<div id="dz" ondragover="event.preventDefault()" ondrop="event.preventDefault();ans(event.dataTransfer.getData('text'))">Drag your answer here (or tap it)</div>`+q.o.map((o,k)=>`<span class="chip" draggable="true" data-k="${k}">${o}</span>`).join('');
+ $a(pr+b+'<div id="fb"></div>');
+ document.querySelectorAll('[data-k]').forEach(el=>{el.onclick=()=>ans(q.o[el.dataset.k]);el.ondragstart=e=>e.dataTransfer.setData('text',q.o[el.dataset.k])});
+ const f=$('#in');if(f){f.focus();f.onkeydown=e=>{if(e.key=='Enter')ans(f.value)}}}
+function ans(v){if(q.fin||!String(v).trim())return;q.fin=1;const r=check(v);const c=q.c;S.cs[c]=S.cs[c]||[0,0];S.cs[c][0]++;S.q++;
+ if(sess.boss){const z=sess.r[c]=sess.r[c]||[0,0];z[0]++;if(r)z[1]++}
+ let m,cl;if(r){S.cs[c][1]++;S.c++;ok++;st++;S.best=Math.max(S.best,st);let x=r==1?15:10;if(st%10==0)x+=50;else if(st%5==0)x+=25;gain(x);beep([660,880]);cl=r==1?'ok':'al';m=r==1?`✅ Correct! +${x} XP`:`🟡 Almost perfect. Watch your spelling.<br>Correct answer: <b>${q.a.split('/').join(' / ')}</b>`}
+ else{st=0;beep([200,150],.2);S.miss[c]=S.miss[c]||{};S.miss[c][q.k]=(S.miss[c][q.k]||0)+1;cl='ko';m=`❌ Not quite.<br>✅ Correct answer: <b>${q.a.split('/').join(' / ')}</b>`}
+ $('#fb').innerHTML=`<div class="fb ${cl}">${m}<br><small>${q.e}</small></div><p><button class="btn" id="nx">${i+1<Q.length?'Next →':'Finish'}</button></p>`;
+ $('#nx').focus();$('#nx').onclick=()=>{i++;i<Q.length?play():fin()};chkB();sv()}
+function fin(){const p=ok/Q.length;if(sess.boss){S.boss=Math.max(S.boss,Math.round(p*100));[['voc','voc'],['exp','exp'],['idi','idi'],['col','col'],['gra','gw']].forEach(([c,b])=>{const z=sess.r[c];if(z&&z[1]/z[0]>=.8&&!S.bd[b]){S.bd[b]=1;pop('🏆','Boss reward!',B.find(x=>x[0]==b)[2])}});if(p>=.9&&!S.bd.moe){S.bd.moe=1;pop('👑','Master of English!','Final score ≥ 90%')}}
+ else if(p>=.6){if(!S.done[sess.key]){S.done[sess.key]=1;gain(100);pop('🏁','Level completed!','+100 XP')}}
+ chkB();sv();V.s='res';render()}
+function res(){const p=Math.round(ok/Q.length*100);$a(`<h1>${p>=80?'🎉 Excellent!':p>=60?'👏 Well done!':'💪 Good effort – keep going!'}</h1><p>Score: ${ok}/${Q.length} (${p}%)</p><p>${p>=60?'Level validated!':'Reach 60% to validate this level – you can do it, try again!'}</p><p>${sess&&(sess.kind=='voc'||sess.kind=='gra')?`<button class="btn" onclick="V.k='${sess.kind}';go('lvls')">Levels</button> `:''}<button class="btn" onclick="go('menu')">Menu</button> <button class="btn s" onclick="go('stats')">Statistics</button></p>`)}
+const fmt=s=>Math.floor(s/60)+' min';
+function stats(){$a(`<h1>My statistics</h1><table><tr><td>Total questions</td><td>${S.q}</td></tr><tr><td>Correct answers</td><td>${S.c}</td></tr><tr><td>Accuracy</td><td>${S.q?Math.round(S.c/S.q*100):0}%</td></tr><tr><td>XP / Level</td><td>${S.xp} / ${LV[lv()][1]}</td></tr><tr><td>Best streak</td><td>${S.best}</td></tr><tr><td>Playing time</td><td>${fmt(S.t)}</td></tr><tr><td>Best Boss score</td><td>${S.boss}%</td></tr></table><h2>Badges</h2>${B.map(b=>`<span class="badge ${S.bd[b[0]]?'':'off'}">${b[1]} ${b[2]}</span>`).join('')}<p><button class="btn s" onclick="go('home')">← Back</button></p>`)}
+const tp=c=>Object.entries(S.miss[c]||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>`<li>${x[0]} (${x[1]}×)</li>`).join('')||'<li>–</li>';
+function teacher(){const p=prompt('Teacher password');if(p!=='5LM1prof'){go('home');return}
+ $a(`<h1>Teacher area</h1><p>Global score: ${S.q?Math.round(S.c/S.q*100):0}% (${S.c}/${S.q} questions)</p>${[['voc','Vocabulary'],['exp','Expressions'],['col','Collocations'],['idi','Idioms'],['gra','Grammar']].map(c=>`<h3>Most missed – ${c[1]}</h3><ul>${tp(c[0])}</ul>`).join('')}<h3>Earned badges</h3>${B.filter(b=>S.bd[b[0]]).map(b=>b[1]+' '+b[2]).join(', ')||'–'}<p><button class="btn" onclick="csv()">⬇ CSV export</button> <button class="btn s" onclick="if(confirm('Reset ALL data?')){localStorage.removeItem('r5q');location.reload()}">Full reset</button> <button class="btn s" onclick="go('home')">← Back</button></p>`)}
+function csv(){let r=[['category','item','misses'],['TOTAL','questions',S.q],['TOTAL','correct',S.c]];for(const c in S.miss)for(const k in S.miss[c])r.push([c,k,S.miss[c][k]]);const t=r.map(x=>x.map(y=>`"${String(y).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='5LM1_results.csv';a.click()}
+render();
+</script></body></html>
